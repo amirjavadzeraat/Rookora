@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar %}
+{% block content %}
+<section class="intro">
+  <span class="pill">{{ icon('crown-f') }} امتیاز شما {{ me.rating }}</span>
+  <h1>میدان نبرد <em>ذهن‌ها</em></h1>
+  <p>سلام <bdi>{{ me.username }}</bdi>! {{ me.wins }} برد، {{ me.losses }} باخت و {{ me.draws }} تساوی. بازی بعدی را انتخاب کنید.</p>
+</section>
+{% if games %}
+<section class="card reveal">
+  <h2>ادامه‌ی بازی</h2>
+  {% for game, opponent in games %}
+  <a class="item" href="{{ url_for('game_page', game_id=game.id) }}">{{ avatar(opponent.name) }}
+    <span class="grow">{{ opponent.name }}</span><small>{{ 'در انتظار' if game.status == 'waiting' else 'در جریان' }} ←</small></a>
+  {% endfor %}
+</section>
+{% endif %}
+<div class="filters" role="group" aria-label="دسته‌بندی">
+  {% for key, label, count in [('all','همه',3), ('online','آنلاین',2), ('solo','تمرین',1)] %}
+  <button type="button" data-filter="{{ key }}" class="{{ 'on' if key == 'all' }}">{{ label }} <b>{{ count }}</b></button>
+  {% endfor %}
+</div>
+<div class="grid">
+  <section class="card mode reveal" data-cat="online">
+    <div class="tile">{{ icon('flash-f') }}</div><span class="cat">آنلاین · رتبه‌ای</span>
+    <h2>حریف تصادفی</h2>
+    <p>با بازیکنی که همین حالا منتظر است بازی کنید. برد و باخت روی رتبه اثر دارد.</p>
+    <form method="post" action="{{ url_for('random_match') }}"><button class="big">پیدا کردن حریف</button></form>
+  </section>
+  <section class="card mode reveal" data-cat="online">
+    <div class="tile">{{ icon('people-f') }}</div><span class="cat">آنلاین · خصوصی</span>
+    <h2>بازی با دوست</h2>
+    <p>اتاق بسازید یا کد اتاق دوستتان را وارد کنید.</p>
+    <form method="post" action="{{ url_for('create_room') }}"><button class="big">ساخت اتاق</button></form>
+    <form method="post" action="{{ url_for('join_by_code') }}" class="row nowrap">
+      <input name="code" placeholder="A1B2C3" maxlength="8" required dir="ltr" autocomplete="off" class="grow upper" aria-label="کد اتاق">
+      <button class="ghost">ورود</button>
+    </form>
+  </section>
+  <section class="card mode reveal" data-cat="solo">
+    <div class="tile">{{ icon('bot-f') }}</div><span class="cat">تمرین · بدون امتیاز</span>
+    <h2>بازی با بات</h2>
+    <form method="post" action="{{ url_for('play_bot') }}" class="stack">
+      <div class="chips">{% for key, label in levels.items() %}
+        <label><input type="radio" name="level" value="{{ key }}" {{ 'checked' if key == 'medium' }}><span>{{ label }}</span></label>{% endfor %}</div>
+      <div class="chips">{% for key, label in [('w','سفید'), ('r','تصادفی'), ('b','سیاه')] %}
+        <label><input type="radio" name="color" value="{{ key }}" {{ 'checked' if key == 'r' }}><span>{{ label }}</span></label>{% endfor %}</div>
+      <button class="big">شروع بازی</button>
+    </form>
+  </section>
+</div>
+<div class="features">
+  {% for title, text in [('زنده','حرکت‌ها و گفتگو بدون تازه‌سازی صفحه می‌رسند.'), ('ماندگار','همه‌ی بازی‌ها ذخیره می‌شوند و قابل مرورند.'), ('همه‌جا','روی موبایل و کامپیوتر، در حالت تیره و روشن.')] %}
+  <div><h3>{{ title }}</h3><p>{{ text }}</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

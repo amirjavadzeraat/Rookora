@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card auth">
+  <img class="auth-brand" src="{{ url_for('static', filename='rookora.png') }}" alt="Rookora">
+  <h1>{{ 'ساخت حساب' if mode == 'register' else 'خوش آمدید' }}</h1>
+  <div class="tabs">
+    <a href="{{ url_for('login') }}" class="{{ 'on' if mode == 'login' }}">ورود</a>
+    <a href="{{ url_for('login', mode='register') }}" class="{{ 'on' if mode == 'register' }}">ثبت‌نام</a>
+  </div>
+  {% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('login', mode=mode) }}" class="stack">
+    <label>نام کاربری
+      <input name="username" value="{{ username }}" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none">
+    </label>
+    <label>رمز عبور
+      <span class="row nowrap">
+        <input name="password" id="password" type="password" required {% if mode == 'register' %}minlength="6"{% endif %} autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">
+        <button type="button" class="ghost" data-toggle-password aria-label="نمایش رمز">{{ icon('eye') }}</button>
+      </span>
+    </label>
+    {% if mode == 'register' %}<small>نام کاربری: ۳ تا ۲۰ نویسه بدون فاصله. رمز: حداقل ۶ نویسه.</small>{% endif %}
+    <button class="big">{{ 'ساخت حساب و ورود' if mode == 'register' else 'ورود' }}</button>
+  </form>
+</section>
+{% endblock %}

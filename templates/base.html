@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='rookora-icon.png') }}">
+  <title>{% block title %}شطرنج آنلاین{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark"; } catch (e) {}</script>
+</head>
+<body>
+  <a class="skip" href="#main">رفتن به محتوا</a>
+  <header>
+    <a class="brand" href="/"><img class="brand-mark" src="{{ url_for('static', filename='rookora.png') }}" alt=""> Rookora</a>
+    {% if me %}
+    <nav>
+      {% for endpoint, glyph, label, badge in [('lobby','home','لابی',0), ('leaderboard','trophy','رتبه‌بندی',0), ('inbox','chat','پیام‌ها',unread + pending)] %}
+      <a href="{{ url_for(endpoint) }}" class="{{ 'on' if request.endpoint == endpoint }}">
+        {{ icon(glyph ~ ('-f' if request.endpoint == endpoint else '')) }}<span>{{ label }}</span>{% if endpoint == 'inbox' %}<b class="badge" id="badge" {{ 'hidden' if not badge }}>{{ badge }}</b>{% endif %}
+      </a>
+      {% endfor %}
+      <a href="{{ url_for('profile', user_id=me.id) }}" class="{{ 'on' if request.endpoint == 'profile' }}">{{ icon('person-f' if request.endpoint == 'profile' else 'person') }}<span>{{ me.username }} · {{ me.rating }}</span></a>
+    </nav>
+    {% endif %}
+    <div class="tools">
+      {% if me %}<form action="{{ url_for('leaderboard') }}" class="find" role="search">{{ icon('search') }}<input id="find" name="q" type="search" placeholder="جست‌وجوی بازیکن"><kbd>/</kbd></form>{% endif %}
+      <button type="button" class="icon" id="theme" title="پوسته‌ی روشن / تیره">{{ icon('weather_moon') }}</button>
+      {% if me %}<form method="post" action="{{ url_for('logout') }}"><button class="icon" title="خروج">{{ icon('power') }}</button></form>{% endif %}
+    </div>
+  </header>
+  <div id="offline" hidden></div>
+  <main id="main">
+    {% for message in get_flashed_messages() %}<div class="flash">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <div id="toasts"></div>
+  {% include "pieces.svg" %}
+  {% include "icons.svg" %}
+  {% if me %}
+    {% if local_io %}<script src="{{ url_for('static', filename='socket.io.min.js') }}"></script>
+    {% else %}<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"></script>
+    <script>window.io || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.min.js"><\/script>')</script>{% endif %}
+  {% endif %}
+  <script src="{{ url_for('static', filename='common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

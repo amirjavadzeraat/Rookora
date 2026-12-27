@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar %}
+{% block content %}
+<section class="card thread">
+  <div class="item">{{ avatar(target.username) }}<a class="grow" href="{{ url_for('profile', user_id=target.id) }}">{{ target.username }}<small>امتیاز {{ target.rating }}</small></a></div>
+  <div class="bubbles" id="thread" data-with="{{ target.id }}">
+    {% for m in messages %}<div class="bubble {{ 'mine' if m.sender_id == me.id }}">{{ m.text }}</div>{% endfor %}
+  </div>
+  <form method="post" class="row nowrap">
+    <input name="text" class="grow" maxlength="500" placeholder="پیام…" required autocomplete="off">
+    <button>{{ icon('send') }} ارسال</button>
+  </form>
+</section>
+{% endblock %}

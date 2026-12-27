@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar %}
+{% block content %}
+<section class="card">
+  <h1>{{ icon('trophy-f') }} رتبه‌بندی</h1>
+  <input id="search" class="full" type="search" value="{{ request.args.get('q', '') }}" placeholder="جست‌وجوی بازیکن…">
+  {% for user in users %}
+  <div class="item player-row {{ 'self' if user.id == me.id }}" data-name="{{ user.username|lower }}">
+    <b class="rank">{% if loop.index <= 3 %}<span class="medal m{{ loop.index }}">{{ icon('trophy-f') }}</span>{% else %}{{ loop.index }}{% endif %}</b>
+    {{ avatar(user.username) }}
+    <a class="grow" href="{{ url_for('profile', user_id=user.id) }}">{{ user.username }}<small>{{ user.wins }} برد · {{ user.losses }} باخت · {{ user.draws }} تساوی</small></a>
+    <b class="score">{{ user.rating }}</b>
+    {% if user.id != me.id %}
+    <span class="row acts">
+      <form method="post" action="{{ url_for('send_challenge', user_id=user.id) }}"><button>{{ icon('chess') }} درخواست</button></form>
+      <a class="button ghost" href="{{ url_for('compose', user_id=user.id) }}">{{ icon('chat') }} پیام</a>
+    </span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

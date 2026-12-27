@@ -1,0 +1,1 @@
+{% macro avatar(name) %}<span class="avatar" style="--h:{{ (name.encode()|sum * 47) % 360 }}">{{ name[:1]|upper }}</span>{% endmacro %}

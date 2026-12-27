@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card auth">
+  <h1>دعوت به بازی</h1>
+  {% if game.status == 'waiting' %}
+    <p>{{ host.name }} ({{ host.rating }}) شما را دعوت کرده است.</p>
+    <form method="post" action="{{ url_for('join_by_code') }}"><input type="hidden" name="code" value="{{ game.code }}"><button class="big">پیوستن</button></form>
+  {% else %}<p>این اتاق پر است.</p><a class="button" href="/">بازگشت به لابی</a>{% endif %}
+</section>
+{% endblock %}

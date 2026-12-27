@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar %}
+{% block content %}
+<section class="card">
+  <h2>{{ icon('chess') }} درخواست‌های بازی</h2>
+  {% for ch in challenges %}
+  <div class="item">{{ avatar(names[ch.sender_id].name) }}<span class="grow">{{ names[ch.sender_id].name }}<small>امتیاز {{ names[ch.sender_id].rating }}</small></span>
+    <form method="post" action="{{ url_for('answer_challenge', challenge_id=ch.id, action='accept') }}"><button>قبول</button></form>
+    <form method="post" action="{{ url_for('answer_challenge', challenge_id=ch.id, action='decline') }}"><button class="ghost">رد</button></form>
+  </div>
+  {% else %}<p class="empty">درخواستی ندارید.</p>{% endfor %}
+</section>
+<section class="card">
+  <h2>{{ icon('chat') }} گفتگوها</h2>
+  {% for t in threads %}
+  <a class="item" href="{{ url_for('compose', user_id=t.user.id) }}">{{ avatar(t.user.name) }}
+    <span class="grow">{{ t.user.name }}<small class="clip">{{ t.last }}</small></span>
+    {% if t.unread %}<b class="badge">{{ t.unread }}</b>{% endif %}</a>
+  {% else %}<p class="empty">گفتگویی ندارید. از <a href="{{ url_for('leaderboard') }}">رتبه‌بندی</a> به کسی پیام بدهید.</p>{% endfor %}
+</section>
+{% endblock %}

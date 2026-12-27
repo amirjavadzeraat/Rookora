@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="game">
+  <section class="boardside">
+    <div class="player" id="top"></div>
+    <div id="board" dir="ltr"></div>
+    <div class="player" id="bottom"></div>
+    <div class="row controls" dir="ltr">
+      <button class="ghost" data-nav="first" title="ابتدا">{{ icon('previous') }}</button>
+      <button class="ghost" data-nav="prev" title="قبلی">{{ icon('chevron_left') }}</button>
+      <button class="ghost" data-nav="next" title="بعدی">{{ icon('chevron_right') }}</button>
+      <button class="ghost" data-nav="live" title="آخرین">{{ icon('next') }}</button>
+      <button class="ghost" id="sound" title="صدا">{{ icon('speaker_2') }}</button>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <div id="status" aria-live="polite"></div>
+      {% if game.status == 'waiting' %}
+      <div id="waiting">
+        {% if game.kind == 'room' %}
+          <p>کد اتاق را برای دوستتان بفرستید:</p>
+          <div class="code" dir="ltr">{{ game.code }}</div>
+          <button id="copy" class="ghost" data-link="{{ url_for('invite', code=game.code, _external=True) }}">{{ icon('copy') }} کپی لینک دعوت</button>
+        {% else %}<div class="spinner"></div>{% endif %}
+        <form method="post" action="{{ url_for('cancel_game', game_id=game.id) }}"><button class="ghost">لغو و بازگشت</button></form>
+      </div>
+      {% endif %}
+      <div class="row" id="castle"></div>
+      {% if game.bot_level %}<div class="row"><button id="hint" class="ghost">{{ icon('lightbulb') }} <span>راهنما</span></button></div>{% endif %}
+      <div class="row" id="actions">
+        {% if not game.bot_level %}<button id="draw" class="ghost">{{ icon('handshake') }} پیشنهاد تساوی</button>{% endif %}
+        <button id="resign" class="danger">{{ icon('flag') }} تسلیم</button>
+      </div>
+    </div>
+    <div class="card"><h3>حرکت‌ها</h3><div id="moves" dir="ltr"></div></div>
+    {% if not game.bot_level %}
+    <div class="card">
+      <h3>گفتگو با حریف</h3>
+      <div id="chat" class="bubbles"></div>
+      <div class="chips quick">{% for text in ['سلام 👋', 'موفق باشی', 'حرکت خوبی بود 👏', 'ممنون بابت بازی'] %}<button type="button" class="ghost">{{ text }}</button>{% endfor %}</div>
+      <form id="chat-form" class="row nowrap">
+        <input id="chat-input" class="grow" maxlength="300" placeholder="پیام…" autocomplete="off">
+        <button>{{ icon('send') }} ارسال</button>
+      </form>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+<dialog id="promotion"><p>ارتقا به:</p><div class="row"></div></dialog>
+<dialog id="confirm"><p>مطمئنید که تسلیم می‌شوید؟</p><form method="dialog" class="row"><button value="yes" class="danger">بله، تسلیم</button><button value="no" class="ghost">ادامه‌ی بازی</button></form></dialog>
+<dialog id="over">
+  <h2 id="over-title"></h2><p id="over-reason"></p>
+  <div class="row">
+    {% set opponent = game.black_id if game.white_id == me.id else game.white_id %}
+    {% if game.bot_level %}
+      <form method="post" action="{{ url_for('play_bot') }}"><input type="hidden" name="level" value="{{ game.bot_level }}"><input type="hidden" name="color" value="{{ 'b' if game.white_id == me.id else 'w' }}"><button>بازی دوباره</button></form>
+    {% else %}
+      <form method="post" id="rematch" action="{{ url_for('send_challenge', user_id=opponent or 0) }}"><button>درخواست بازی دوباره</button></form>
+    {% endif %}
+    <a class="button ghost" href="/">لابی</a>
+    <form method="dialog"><button class="ghost">دیدن صفحه</button></form>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.GAME = {{ state|tojson }};
+  window.CHATS = {{ chats|tojson }};
+  window.ME = {{ me.id }};
+  window.MYNAME = {{ me.username|tojson }};
+</script>
+<script src="{{ url_for('static', filename='game.js') }}"></script>
+{% endblock %}

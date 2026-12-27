@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar %}
+{% block content %}
+<section class="card hero">
+  {{ avatar(user.username) }}
+  <div class="grow"><h1>{{ user.username }}</h1><p>امتیاز {{ user.rating }}</p></div>
+  {% if user.id != me.id %}
+    <form method="post" action="{{ url_for('send_challenge', user_id=user.id) }}"><button>{{ icon('chess') }} درخواست بازی</button></form>
+    <a class="button ghost" href="{{ url_for('compose', user_id=user.id) }}">{{ icon('chat') }} پیام</a>
+  {% endif %}
+</section>
+<div class="stats">
+  <div class="card win"><b>{{ user.wins }}</b>برد</div>
+  <div class="card draw"><b>{{ user.draws }}</b>تساوی</div>
+  <div class="card loss"><b>{{ user.losses }}</b>باخت</div>
+</div>
+<section class="card">
+  <h2>تاریخچه‌ی بازی‌ها</h2>
+  <small>آمار بالا فقط بازی با انسان‌هاست.</small>
+  {% for game in history %}
+  <div class="item">
+    <span class="tag {{ game.outcome }}">{{ {'win':'برد','loss':'باخت','draw':'تساوی'}[game.outcome] }}</span>
+    <span class="grow">{{ game.opponent.name }}<small>{{ 'سفید' if game.color == 'w' else 'سیاه' }} · {{ game.reason }}</small></span>
+    {% if game.mine %}<a class="button ghost" href="{{ url_for('game_page', game_id=game.id) }}">مرور</a>{% endif %}
+  </div>
+  {% else %}<p class="empty">هنوز بازی تمام‌شده‌ای نیست.</p>{% endfor %}
+</section>
+{% endblock %}
